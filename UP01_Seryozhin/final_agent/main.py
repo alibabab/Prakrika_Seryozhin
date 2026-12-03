@@ -6,6 +6,7 @@ from gigachat import GigaChat
 from prompts import SYSTEM_PROMPT
 from gigachat.models import ChatMessage
 from tools import run_agent
+from rag import message_text
 from store import DB as KNOWLEDGE_DB, build as build_knowledge
 
 for var in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy",
@@ -22,6 +23,7 @@ logging.basicConfig(
 load_dotenv()
 key = os.getenv("GIGACHAT_CREDENTIALS")
 scope = os.getenv("GIGACHAT_SCOPE")
+model_name = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Pro")
 if not key:
     print("Нет ключа. Создайте файл .env с GIGACHAT_CREDENTIALS")
     raise SystemExit(1)
@@ -35,6 +37,7 @@ messages = [system_msg]
 max_pairs = 3
 
 print("=== ИИ-агент: Деловая переписка ===")
+print("Модель:", model_name)
 print("Пишите запрос или уточнение к предыдущему ответу")
 print("Команды: выход | очистить | история | справка")
 print()
@@ -44,7 +47,7 @@ cert = "certs/russian_trusted_root_ca_pem.crt"
 client_kwargs = dict(
     credentials=key,
     scope=scope,
-    model="GigaChat-2",
+    model=model_name,
     timeout=60,
 )
 if Path(cert).exists():
@@ -74,7 +77,8 @@ with GigaChat(**client_kwargs) as client:
         if cmd == "история":
             print("Сообщений:", len(messages))
             for m in messages:
-                print("-", m.role)
+                preview = message_text(m).replace("\n", " ")[:80]
+                print(f"- {m.role}: {preview}")
             continue
 
         if cmd == "справка":
@@ -84,7 +88,7 @@ with GigaChat(**client_kwargs) as client:
             continue
 
         try:
-            tool, answer, sources = run_agent(client, text)
+            tool, answer, sources = run_agent(client, text, messages[1:])
             print()
             print("Инструмент:", tool)
             print(answer)

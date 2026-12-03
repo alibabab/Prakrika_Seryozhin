@@ -35,10 +35,10 @@ def parse_call(raw):
     return None
 
 
-def choose_tool(client, question):
+def choose_tool(client, question, history=None):
     """Выбор инструмента. При любом сбое безопасно уходим в поиск по базе."""
     try:
-        call = parse_call(ask(client, RULES, question))
+        call = parse_call(ask(client, RULES, question, history))
     except Exception:
         return {"tool": "search"}
     if not call or call.get("tool") not in ("search", "remaining"):
@@ -46,13 +46,13 @@ def choose_tool(client, question):
     return call
 
 
-def run_agent(client, question):
-    call = choose_tool(client, question)
+def run_agent(client, question, history=None):
+    call = choose_tool(client, question, history)
     if call.get("tool") == "remaining":
         a, b = call.get("a"), call.get("b")
         if any(type(x) not in (int, float) or not math.isfinite(x)
                or not 0 <= x <= 1e9 for x in (a, b)):
             raise ValueError("Некорректные числа")
         return "remaining", str(remaining(a, b)), []
-    answer, sources = rag_answer(client, question)
+    answer, sources = rag_answer(client, question, history)
     return "search", answer, sources
