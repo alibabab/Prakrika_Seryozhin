@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Секреты
+.env
+.env.*
+!.env.example
+
+# Логи и рабочие файлы агента
+*.log
+chat_history.txt
+knowledge_base.db*
+
+# Временные файлы Microsoft Word
+~$*
+
+# Служебные файлы операционной системы
+.DS_Store
+Thumbs.db
+desktop.ini
