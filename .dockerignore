@@ -1,0 +1,14 @@
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.pyc
+*.log
+chat_history.txt
+.env
+.env.*
+!.env.example
+UP01
+UP04
+Итоговая_документация

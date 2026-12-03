@@ -1,8 +1,10 @@
 services:
   agent:
-    build: .
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
     image: my-ai-agent:1.0
     env_file:
-      - .env
+      - ../.env
     stdin_open: true
     tty: true

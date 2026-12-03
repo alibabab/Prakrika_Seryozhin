@@ -1,13 +1,19 @@
 import os
+from pathlib import Path
+
 from dotenv import load_dotenv
 from gigachat import GigaChat
 
-load_dotenv()
+from config import CERT, DEFAULT_MODEL
+
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
+
 try:
     with GigaChat(
         credentials=os.getenv("GIGACHAT_CREDENTIALS"),
         scope=os.getenv("GIGACHAT_SCOPE"),
-        ca_bundle_file="certs/russian_trusted_root_ca_pem.crt"
+        model=os.getenv("GIGACHAT_MODEL", DEFAULT_MODEL),
+        ca_bundle_file=str(CERT),
     ) as client:
         print(client.get_models())
 except Exception as error:

@@ -7,7 +7,8 @@ from prompts import SYSTEM_PROMPT
 from gigachat.models import ChatMessage
 from tools import run_agent
 from rag import message_text
-from store import DB as KNOWLEDGE_DB, build as build_knowledge
+from config import CERT, DB as KNOWLEDGE_DB, DEFAULT_MODEL
+from store import build as build_knowledge
 
 for var in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "http_proxy",
             "https_proxy", "all_proxy", "SOCKS_PROXY", "socks_proxy"]:
@@ -20,10 +21,10 @@ logging.basicConfig(
     encoding="utf-8",
 )
 
-load_dotenv()
+load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 key = os.getenv("GIGACHAT_CREDENTIALS")
 scope = os.getenv("GIGACHAT_SCOPE")
-model_name = os.getenv("GIGACHAT_MODEL", "GigaChat-2-Pro")
+model_name = os.getenv("GIGACHAT_MODEL", DEFAULT_MODEL)
 if not key:
     print("Нет ключа. Создайте файл .env с GIGACHAT_CREDENTIALS")
     raise SystemExit(1)
@@ -43,15 +44,15 @@ print("Команды: выход | очистить | история | спра
 print()
 logging.info("Агент запущен")
 
-cert = "certs/russian_trusted_root_ca_pem.crt"
+cert = CERT
 client_kwargs = dict(
     credentials=key,
     scope=scope,
     model=model_name,
     timeout=60,
 )
-if Path(cert).exists():
-    client_kwargs["ca_bundle_file"] = cert
+if cert.exists():
+    client_kwargs["ca_bundle_file"] = str(cert)
 
 with GigaChat(**client_kwargs) as client:
     while True:

@@ -5,9 +5,7 @@ import sqlite3
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-DB = ROOT / "knowledge_base.db"
-MODEL = "tf-idf-v1"
+from config import DB, DOCS, MODEL
 
 
 def words(text):
@@ -29,7 +27,7 @@ def vector(text, idf):
 
 def build():
     parts = []
-    for path in sorted((ROOT / "knowledge").glob("*.txt")):
+    for path in sorted(DOCS.glob("*.txt")):
         tokens = path.read_text(encoding="utf-8").split()
         for start in range(0, len(tokens), 60):
             text = " ".join(tokens[start:start + 80])
